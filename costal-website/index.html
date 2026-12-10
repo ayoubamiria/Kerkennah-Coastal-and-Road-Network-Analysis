@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Atlas interactif de Kerkennah. Explorez les îles en 3D, l’évolution du trait de côte et la résilience du réseau routier.">
+  <title>Kerkennah · Atlas côtier</title>
+  <link rel="stylesheet" href="assets/vendor/leaflet.css">
+  <link rel="stylesheet" href="assets/atlas.css">
+  <script defer src="assets/vendor/leaflet.js"></script>
+  <script defer src="assets/vendor/three.min.js"></script>
+  <script defer src="assets/maps.js"></script>
+  <script defer src="assets/coast.js"></script>
+  <script defer src="assets/terrain.js"></script>
+  <script defer src="assets/photos.js"></script>
+  <script defer src="assets/terrain-view.js"></script>
+  <script defer src="assets/atlas.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Aller au contenu</a>
+  <header class="site-header">
+    <a href="#accueil" class="wordmark"><span class="mark" aria-hidden="true"></span><span>Kerkennah<small>Atlas côtier</small></span></a>
+    <button id="menu" class="menu-button" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav id="navigation" aria-label="Navigation principale">
+      <a href="#accueil">Accueil</a><a href="#explorer">Kerkennah en 3D</a><a href="#littoral">Littoral</a><a href="#routes">Réseau routier</a><a href="#resilience">Résilience</a><a href="#methode">Données et méthode</a>
+    </nav>
+  </header>
+  <main id="content" tabindex="-1">
+    <section id="accueil" class="page">
+      <section class="hero">
+        <img src="assets/photos/kerkennah-33-00-4.webp" alt="Coucher de soleil sur un rivage de Kerkennah" fetchpriority="high">
+        <div class="hero-shade"></div>
+        <div class="hero-copy wrap">
+          <p class="eyebrow"><span></span> Golfe de Gabès · Tunisie</p>
+          <h1>Kerkennah,<br><em>entre terre et mer.</em></h1>
+          <p class="hero-description">Un atlas interactif pour survoler les îles, suivre l’évolution du littoral et comprendre comment les routes relient l’archipel.</p>
+          <div class="actions"><a class="button button-amber" href="#explorer">Explorer en 3D</a><a class="button button-ghost" href="#littoral">Analyser le littoral</a></div>
+        </div>
+        <p class="hero-caption">Photographie de Kerkennah · Collection du projet</p>
+      </section>
+      <div class="stat-band">
+        <div class="wrap stat-grid"><div><b>2000–2025</b><span>Période d’observation du littoral</span></div><div><b data-count="1">743</b><span>Tronçons dans le graphe routier</span></div><div><b data-count="2">106</b><span>Tronçons dont la coupure sépare le réseau</span></div></div>
+      </div>
+      <section class="wrap discovery">
+        <div class="section-heading"><div><p class="eyebrow">Explorer le territoire</p><h2>Du rivage au réseau.</h2></div><p>Suis le trait de côte au fil des ans, puis teste ce qui arrive au réseau quand une route est coupée.</p></div>
+        <div class="story-grid">
+          <a href="#littoral" class="story"><img src="assets/photos/kerkennah-32-58-1.webp" alt="" loading="lazy"><div><span>Observations et projections</span><h3>Un littoral en mouvement</h3></div></a>
+          <a href="#routes" class="story"><img src="assets/photos/kerkennah-32-49-1.webp" alt="" loading="lazy"><div><span>Carte des routes</span><h3>Les routes qui relient les îles</h3></div></a>
+          <a href="#resilience" class="story"><img src="assets/photos/kerkennah-33-02-1.webp" alt="" loading="lazy"><div><span>Simulation interactive</span><h3>Quand une route est coupée</h3></div></a>
+        </div>
+      </section>
+      <section class="gallery-section">
+        <div class="wrap">
+          <div class="section-heading"><div><p class="eyebrow">Photographies du projet</p><h2>Sur le terrain.</h2></div><button id="gallery-toggle" class="button button-light" aria-expanded="false" aria-controls="gallery">Voir les 45 photos</button></div>
+          <div id="gallery" class="gallery"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="explorer" class="page" hidden>
+      <div class="wrap page-head"><p class="eyebrow">Vue aérienne interactive</p><h1>Kerkennah en 3D</h1><p>Survole Gharbi et Chergui, puis compare les positions du rivage en gardant la même vue du relief.</p></div>
+      <div class="wrap atlas-grid">
+        <section class="map-card terrain-card" aria-label="Exploration 3D">
+          <div class="map-viewport terrain-viewport" id="terrain-map" tabindex="0" aria-label="Scène 3D. Glisser ou utiliser les flèches pour tourner, plus et moins pour zoomer.">
+            <div class="map-title">Archipel de Kerkennah</div>
+            <div class="map-actions"><button id="terrain-in" aria-label="Zoom avant">+</button><button id="terrain-out" aria-label="Zoom arrière">−</button><button id="terrain-reset" aria-label="Recentrer la scène">◎</button></div>
+            <p id="terrain-note" class="map-attribution">Copernicus DEM GLO-30 · relief exagéré ×14</p>
+          </div>
+          <div class="map-toolbar"><button class="button button-teal" id="tour">Lancer le survol</button><button class="button button-light" data-fly="Gharbi">Gharbi</button><button class="button button-light" data-fly="Chergui">Chergui</button></div>
+        </section>
+        <aside class="panel">
+          <h2>Le littoral dans le temps</h2>
+          <div class="field"><label for="year-3d">Année observée</label><output id="year-3d-value" for="year-3d">2025</output></div>
+          <input id="year-3d" type="range" min="2000" max="2025" value="2025">
+          <div class="scale-label"><span>2000</span><span>2025</span></div>
+          <label class="toggle"><input type="checkbox" id="terrain-roads" checked> Afficher les routes</label>
+          <p class="note">Le relief est fixe. Seul le trait de côte observé change avec l’année.</p>
+          <img class="panel-photo" src="assets/photos/kerkennah-33-20.webp" loading="lazy" alt="Entrée du port, avec une balise rouge">
+          <a class="text-link" id="from-3d" href="#littoral">Examiner cette année dans le tableau de bord</a>
+        </aside>
+      </div>
+    </section>
+
+    <section id="littoral" class="page" hidden>
+      <div class="wrap page-head"><p class="eyebrow">Observations et projections</p><h1>L’évolution du littoral</h1><p>Compare les tracés historiques et explore les positions projetées pour 2030 et 2035, avec leur incertitude.</p></div>
+      <div class="wrap atlas-grid">
+        <section class="map-card" aria-label="Carte du littoral">
+          <div class="map-viewport" id="coast-map"></div>
+          <div class="map-toolbar"><span class="legend"><i class="legend-line observed"></i> Trait observé</span><span class="legend"><i class="legend-dot forecast"></i> Positions projetées</span><span class="legend"><i class="legend-line uncertainty"></i> Incertitude locale</span></div>
+        </section>
+        <aside class="panel">
+          <div class="segment" aria-label="Données du littoral"><button id="observed-mode" aria-pressed="true">Observations</button><button id="forecast-mode" aria-pressed="false">Projections</button></div>
+          <div id="observed-options">
+            <div class="field"><label for="year-coast">Année observée</label><output id="year-coast-value" for="year-coast">2025</output></div>
+            <input id="year-coast" type="range" min="2000" max="2025" value="2025">
+            <div class="scale-label"><span>2000</span><span>2025</span></div>
+            <label class="toggle"><input type="checkbox" id="compare-coast" checked> Comparer avec le tracé de 2000</label>
+          </div>
+          <div id="forecast-options" hidden>
+            <div class="field"><label for="forecast-year">Horizon</label><select id="forecast-year"><option>2030</option><option>2035</option></select></div>
+            <p class="note">La tendance est prolongée aux points où elle a mieux prédit les observations de 2021–2025 qu’une côte supposée stable.</p>
+          </div>
+          <div class="field"><label for="coast-island">Île</label><select id="coast-island"><option value="">Tout l’archipel</option><option>Gharbi</option><option>Chergui</option></select></div>
+          <div id="coast-summary" class="data-summary" aria-live="polite"></div>
+          <div class="field sample-field"><label for="coast-site">Point de mesure</label><select id="coast-site"></select></div>
+          <div id="coast-insight" aria-live="polite"></div>
+          <canvas id="coast-chart" role="img" aria-label="Graphique chronologique des positions du littoral"></canvas>
+        </aside>
+      </div>
+      <div class="wrap below-map"><p>Une valeur négative indique un déplacement vers la terre. La projection suppose que la tendance historique se poursuit. Le trait de 2025 sert de repère en mode Projections.</p><a class="text-link" href="#methode">Comprendre le calcul et ses limites</a></div>
+    </section>
+
+    <section id="routes" class="page" hidden>
+      <div class="wrap page-head"><p class="eyebrow">Analyse de réseau</p><h1>Les routes de Kerkennah</h1><p>Explore le graphe routier et repère les tronçons dont la coupure séparerait une partie du réseau.</p></div>
+      <div class="wrap atlas-grid">
+        <section class="map-card" aria-label="Carte du réseau routier"><div class="map-viewport" id="road-map"></div><div class="map-toolbar"><span class="legend"><i class="legend-line road"></i> Tronçon routier</span><span class="legend"><i class="legend-line bridge"></i> Arête-pont du graphe</span></div></section>
+        <aside class="panel">
+          <h2>Explorer le graphe</h2>
+          <div class="field"><label for="road-filter">Afficher</label><select id="road-filter"><option value="all">Tous les tronçons</option><option value="bridge">Arêtes-ponts</option><option value="coastal">À moins de 100 m du littoral</option></select></div>
+          <div class="data-summary" id="road-summary" aria-live="polite"></div>
+          <div class="field sample-field"><label for="road-edge">Tronçon</label><select id="road-edge"></select></div>
+          <div id="road-detail" aria-live="polite"></div>
+          <a href="#resilience" id="test-road" class="button button-teal">Simuler la fermeture</a>
+        </aside>
+      </div>
+      <div class="wrap below-map"><p>Dans le graphe, un nœud représente une jonction ou une extrémité. Une <strong>arête-pont</strong> est un tronçon dont la suppression coupe une connexion entre deux parties du graphe.</p></div>
+    </section>
+
+    <section id="resilience" class="page" hidden>
+      <div class="wrap page-head"><p class="eyebrow">Simulateur de fermeture</p><h1>Le réseau est-il résilient ?</h1><p>Ferme virtuellement un tronçon et compare le plus court trajet entre Gharbi et Chergui avant et après la coupure.</p></div>
+      <div class="wrap atlas-grid">
+        <section class="map-card" aria-label="Carte de simulation"><div class="map-viewport" id="resilience-map"></div><div class="map-toolbar"><span class="legend"><i class="legend-line initial"></i> Trajet initial</span><span class="legend"><i class="legend-line detour"></i> Trajet après coupure</span><span class="legend"><i class="legend-line bridge"></i> Tronçon fermé</span></div></section>
+        <aside class="panel">
+          <h2>Tester un tronçon</h2>
+          <div class="field sample-field"><label for="cut-edge">Tronçon à fermer</label><select id="cut-edge"></select></div>
+          <div class="actions compact"><button id="simulate" class="button button-teal">Simuler</button><button id="reset-route" class="button button-light">Réinitialiser</button></div>
+          <div id="resilience-result" aria-live="polite"></div>
+          <p class="note">Le calcul s’appuie sur les longueurs du graphe. Les temps de trajet et le trafic ne sont pas modélisés.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="methode" class="page" hidden>
+      <div class="wrap page-head"><p class="eyebrow">Sources et interprétation</p><h1>Données et méthode</h1><p>De la mesure du littoral à la simulation routière.</p></div>
+      <div class="wrap method-grid">
+        <article><h2>Le littoral observé</h2><p>Les traits annuels de 2000 à 2025 et les points de mesure proviennent des exports de l’analyse côtière. Le déplacement est mesuré en mètres le long de lignes qui traversent le rivage, appelées transects.</p><p>La couverture et la qualité varient selon l’année. Le tableau de bord montre la longueur cartographiée et la part classée de bonne qualité dans la source.</p></article>
+        <article><h2>Les projections</h2><p>Une régression linéaire est ajustée sur 2000–2020, puis comparée à la dernière position connue sur les observations disponibles de 2021–2025. Le site retient la tendance si son erreur absolue moyenne est plus faible que celle du modèle stable, avec au moins dix observations d’ajustement, trois de validation et une position en 2025 sur un point de bonne qualité.</p><p>Le modèle est ensuite réajusté sur toutes les observations du point. Les barres illustrent un intervalle de prédiction statistique approximatif à 95 %, cartographié le long de la normale locale. La marée, les tempêtes et la hausse du niveau marin ne sont pas modélisées séparément.</p><a class="text-link" href="https://www.usgs.gov/publications/accuracy-shoreline-forecasting-using-sparse-data">Lire l’étude de référence de l’USGS</a></article>
+        <article><h2>Le réseau routier</h2><p>Le graphe provient du GeoPackage de résultats, avec un recalage expérimental des routes. La simulation retire un seul tronçon, recalcule le trajet le plus court et mesure les nœuds qui deviennent inaccessibles depuis le départ.</p><p>La proximité du littoral est un indicateur de distance. Le simulateur ne calcule pas la probabilité de fermeture.</p></article>
+        <article><h2>Le relief et les images</h2><p>La scène 3D utilise une grille rééchantillonnée depuis Copernicus DEM GLO-30. Les hauteurs sont exagérées à l’affichage pour rendre le relief lisible. Les photos proviennent de la collection fournie pour ce projet.</p><p class="note">Copernicus DEM © DLR e.V. 2010–2014 et © Airbus Defence and Space GmbH 2014–2018, fourni par l’Union européenne et l’ESA sous Copernicus. Grille locale rééchantillonnée.</p><a class="text-link" href="https://registry.opendata.aws/copernicus-dem/">Consulter les données Copernicus</a></article>
+      </div>
+      <div class="wrap below-map"><a class="button button-teal" href="https://github.com/ayoubamiria/Kerkennah-Coastal-and-Road-Network-Analysis">Consulter le dépôt du projet</a><a class="button button-light" href="kerkennah_interactive_map.html">Ouvrir la carte côtière d’origine</a></div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a href="#accueil" class="wordmark"><span class="mark" aria-hidden="true"></span><span>Kerkennah<small>Atlas côtier</small></span></a><a href="#methode">Sources et méthode</a></div></footer>
+  <dialog id="photo-dialog" aria-labelledby="photo-caption"><div class="lightbox"><button class="photo-close" aria-label="Fermer la photographie">×</button><button class="photo-prev" aria-label="Photo précédente">‹</button><figure><img alt=""><figcaption id="photo-caption"></figcaption></figure><button class="photo-next" aria-label="Photo suivante">›</button></div></dialog>
+</body>
+</html>
