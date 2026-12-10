@@ -1,0 +1,12 @@
+geopandas>=1.0
+shapely>=2.0
+pandas
+numpy
+networkx>=3.2
+scipy
+scikit-learn
+torch
+matplotlib
+folium
+nbformat
+jupyter
